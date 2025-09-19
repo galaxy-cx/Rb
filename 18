@@ -1,0 +1,159 @@
+--// Pretty Player List GUI
+loadstring(game:HttpGet("https://pastebin.com/raw/yb6Fqqpg"))()
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+if game.CoreGui:FindFirstChild("PlayerListGUI") then
+    game.CoreGui.PlayerListGUI:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "PlayerListGUI"
+gui.Parent = game.CoreGui
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- ===== MAIN PANEL =====
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 280, 0, 340)
+main.Position = UDim2.new(0.05, 0, 0.2, 0)
+main.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+main.BackgroundTransparency = 0.1
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+main.Parent = gui
+
+local uiCorner = Instance.new("UICorner", main)
+uiCorner.CornerRadius = UDim.new(0, 16)
+
+-- Glow outline
+local glow = Instance.new("UIStroke", main)
+glow.Thickness = 2
+glow.Color = Color3.fromRGB(160, 90, 255)
+
+-- ===== TITLE BAR =====
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 35)
+titleBar.BackgroundColor3 = Color3.fromRGB(45, 30, 70)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = main
+Instance.new("UICorner", titleBar).CornerRadius = UDim.new(0,16)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "👥  Player List"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.TextColor3 = Color3.fromRGB(220,220,255)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = titleBar
+
+-- ===== MINIMIZE BTN =====
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0, 35, 0, 35)
+minimizeBtn.Position = UDim2.new(1, -35, 0, 0)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(60,40,90)
+minimizeBtn.Text = "–"
+minimizeBtn.Font = Enum.Font.GothamBold
+minimizeBtn.TextSize = 22
+minimizeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+minimizeBtn.Parent = titleBar
+Instance.new("UICorner", minimizeBtn).CornerRadius = UDim.new(1,0)
+
+-- ===== SCROLL AREA =====
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1, -10, 1, -45)
+scroll.Position = UDim2.new(0, 5, 0, 40)
+scroll.BackgroundTransparency = 1
+scroll.BorderSizePixel = 0
+scroll.ScrollBarThickness = 6
+scroll.CanvasSize = UDim2.new(0,0,0,0)
+scroll.Parent = main
+
+local layout = Instance.new("UIListLayout", scroll)
+layout.Padding = UDim.new(0, 6)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+
+-- ===== FLOATING ICON =====
+local icon = Instance.new("TextButton")
+icon.Size = UDim2.new(0,60,0,60)
+icon.Position = UDim2.new(0.1,0,0.1,0)
+icon.BackgroundColor3 = Color3.fromRGB(60,40,90)
+icon.Text = "👥"
+icon.Font = Enum.Font.GothamBold
+icon.TextSize = 28
+icon.TextColor3 = Color3.new(1,1,1)
+icon.Visible = false
+icon.Active = true
+icon.Draggable = true
+icon.Parent = gui
+Instance.new("UICorner", icon).CornerRadius = UDim.new(1,0)
+Instance.new("UIStroke", icon).Color = Color3.fromRGB(160,90,255)
+
+-- ===== PLAYER ITEM FUNC =====
+local function createPlayerItem(plr)
+    local item = Instance.new("Frame")
+    item.Size = UDim2.new(1, -6, 0, 60)
+    item.BackgroundColor3 = Color3.fromRGB(50, 35, 75)
+    item.BorderSizePixel = 0
+    item.Parent = scroll
+    Instance.new("UICorner", item).CornerRadius = UDim.new(0,12)
+
+    local thumb = Instance.new("ImageLabel")
+    thumb.Size = UDim2.new(0, 50, 0, 50)
+    thumb.Position = UDim2.new(0, 5, 0.5, -25)
+    thumb.BackgroundTransparency = 1
+    thumb.Image = Players:GetUserThumbnailAsync(plr.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48)
+    thumb.Parent = item
+    Instance.new("UICorner", thumb).CornerRadius = UDim.new(1,0)
+
+    local nameBtn = Instance.new("TextButton")
+    nameBtn.Size = UDim2.new(1, -70, 1, 0)
+    nameBtn.Position = UDim2.new(0, 65, 0, 0)
+    nameBtn.BackgroundTransparency = 1
+    nameBtn.Text = plr.DisplayName.."  (@"..plr.Name..")"
+    nameBtn.TextXAlignment = Enum.TextXAlignment.Left
+    nameBtn.Font = Enum.Font.Gotham
+    nameBtn.TextSize = 16
+    nameBtn.TextColor3 = Color3.fromRGB(235,235,255)
+    nameBtn.Parent = item
+
+    nameBtn.MouseButton1Click:Connect(function()
+        setclipboard(plr.Name)
+        game.StarterGui:SetCore("SendNotification",{
+            Title = "Copied!",
+            Text = "คัดลอก @"..plr.Name.." แล้ว",
+            Duration = 2
+        })
+    end)
+end
+
+-- ===== UPDATE LIST =====
+local function updateList()
+    for _,child in ipairs(scroll:GetChildren()) do
+        if child:IsA("Frame") then child:Destroy() end
+    end
+    for _,plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer then
+            createPlayerItem(plr)
+        end
+    end
+    scroll.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y + 10)
+end
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    scroll.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y + 10)
+end)
+
+Players.PlayerAdded:Connect(updateList)
+Players.PlayerRemoving:Connect(updateList)
+updateList()
+
+-- ===== TOGGLE (ย่อ/ขยาย) =====
+local function toggleMinimize()
+    main.Visible = not main.Visible
+    icon.Visible = not icon.Visible
+end
+minimizeBtn.MouseButton1Click:Connect(toggleMinimize)
+icon.MouseButton1Click:Connect(toggleMinimize)
